@@ -104,11 +104,30 @@ def monthly_stats(year: int = None, session: Session = Depends(get_session)):
         else:
             end = datetime(year, month+1, 1)
 
-        total_created = session.exec(select(Task).where(Task.created_at >= start, Task.created_at < end)).count()
-        total_completed = session.exec(select(Task).where(Task.completed == True, Task.completed_at != None, Task.completed_at >= start, Task.completed_at < end)).count()
-        total_overdue = session.exec(select(Task).where(Task.due_at != None, Task.due_at < end, Task.completed == False, Task.created_at < end)).count()
-        reminders_sent = session.exec(select(Task).where(Task.reminder_sent == True, Task.created_at >= start, Task.created_at < end)).count()
-
+        total_created = len(session.exec(select(Task).where(Task.created_at >= start, Task.created_at < end)).all())
+        total_completed = len(session.exec(
+            select(Task).where(
+                Task.completed == True,
+                Task.completed_at != None,
+                Task.completed_at >= start,
+                Task.completed_at < end
+            )
+        ).all())
+        total_overdue = len(session.exec(
+            select(Task).where(
+                Task.due_at != None,
+                Task.due_at < end,
+                Task.completed == False,
+                Task.created_at < end
+            )
+        ).all())
+        reminders_sent = len(session.exec(
+            select(Task).where(
+                Task.reminder_sent == True,
+                Task.created_at >= start,
+                Task.created_at < end
+            )
+        ).all())
         results.append({
             "month": month,
             "month_name": calendar.month_name[month],
